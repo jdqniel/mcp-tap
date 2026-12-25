@@ -2,29 +2,23 @@
 
 [![CI](https://github.com/jdqniel/mcp-tap/actions/workflows/ci.yml/badge.svg)](https://github.com/jdqniel/mcp-tap/actions/workflows/ci.yml)
 
-`tcpdump` for [MCP](https://modelcontextprotocol.io) servers. Put it in front of any stdio server to see every call, how long it took, and how many tokens each tool definition adds to your context window.
+`tcpdump` for stdio [MCP](https://modelcontextprotocol.io) servers. Inspect every JSON-RPC call, latency, error, and tool-schema token cost without touching the server.
 
 ```sh
 go install github.com/jdqniel/mcp-tap/cmd/mcp-tap@latest
 ```
 
-![Live view: token cost per tool, followed by recent calls with latency and errors](docs/live-view.png)
-
-## Why
-
-An MCP client and a stdio server talk over a private pipe. When a tool is slow, fails quietly or never answers, you can't see it. You also can't log to stdout from the server, because stdout is the protocol.
-
-There is a hidden cost too. Clients commonly put the definitions of a server's tools into the model's context, whether or not the model ever calls them. mcp-tap shows what each one costs and which ones you never use.
+![Live view: token cost per tool and recent calls with latency and errors](docs/live-view.png)
 
 ## Usage
 
-Put `mcp-tap [flags] --` before the command that starts your server:
+Prefix any stdio MCP server command with `mcp-tap [flags] --`:
 
 ```sh
 mcp-tap --log trace.jsonl --ui :8787 -- npx -y @modelcontextprotocol/server-everything
 ```
 
-In an MCP client's configuration, that becomes:
+In an MCP client config (use `which mcp-tap` if your client doesn't inherit `PATH`):
 
 ```json
 {
@@ -38,18 +32,14 @@ In an MCP client's configuration, that becomes:
 }
 ```
 
-Desktop clients may not inherit your shell's `PATH`. If the server doesn't start, use the absolute path that `which mcp-tap` prints.
-
 | Flag | Effect |
 | --- | --- |
-| `--log <file>` | Append a JSONL trace to a file |
-| `--ui <addr>` | Serve the live view. `:8787` binds to loopback only; give a host to expose it |
-| `--payloads` | Include params and results in the trace. They may contain secrets |
-| `--quiet` | Do not print calls to stderr |
+| `--log <file>` | Append JSONL trace (`0600`) |
+| `--ui <addr>` | Serve embedded live UI (`:8787` binds loopback; specify host to expose) |
+| `--payloads` | Record params & results (omitted by default to avoid leaking secrets) |
+| `--quiet` | Suppress per-call stderr output |
 
-### On stderr
-
-Each call is printed as it finishes, next to the server's own logs:
+### Live stderr
 
 ```
 [mcp-tap] → initialize                       ok           4.3ms     146B
@@ -60,7 +50,7 @@ Each call is printed as it finishes, next to the server's own logs:
 [mcp-tap] 7 calls, 2 errors, p95 159ms, 4 tools ≈ 447 tokens
 ```
 
-`→` is a request from the client. `←` is one from the server, such as sampling.
+`→` client request · `←` server request (e.g. sampling).
 
 ### Reports
 
@@ -81,8 +71,7 @@ Heaviest tool definitions
   search_docs         107    24%           41      63      2
   delete_document      52    12%           17      31      0
   echo                 29     6%            6      22      1
-  Total ≈ 447 tokens for 4 tools, estimated at 4 characters per token
-  Never called: 1 of 4, ≈ 52 tokens
+  Total ≈ 447 tokens for 4 tools (4 chars/token) · Never called: 1 of 4 (≈ 52 tokens)
 
 Errors
   CALL            COUNT  KIND        MESSAGE
@@ -90,58 +79,35 @@ Errors
   resources/list      1  rpc -32601  Method not found: resources/list
 ```
 
-(The table for requests other than tool calls is left out here.)
-
-`--top <n>` sets the rows per table and `--json` prints the same numbers for scripts. Restarted servers append to the same trace, and the report covers all of its sessions. Use one trace file per server.
-
-The trace is plain JSONL, so `jq` works on it as well:
+Supports `--top <n>`, `--json`, and plain `jq` queries on the JSONL trace:
 
 ```sh
 jq -r 'select(.type == "call" and .latency_ms > 1000) | "\(.tool // .method) \(.latency_ms)"' trace.jsonl
 ```
 
-## What to expect
+## Design guarantees
 
-- **Transparent.** Bytes are forwarded unmodified, including invalid ones. The server's stderr and exit code pass through, and signals are relayed.
-- **Out of the way.** Inspection runs on a copy in the background. If it falls behind, mcp-tap skips inspecting messages and says how many. Traffic is not held back.
-- **Private by default.** Traces hold names, sizes, timings and error messages. Arguments and results are only written with `--payloads`. Trace files are created readable by you alone.
-- **Token counts are estimates.** They use 4 characters per token over each tool's name, description and input schema. That is good for comparing tools; the exact number depends on your model and on how your client formats tools.
-- **Stdio only.** Servers that use the HTTP transport are not supported.
-- **Platforms.** Tested on Linux and macOS. It compiles for Windows but is not tested there.
-
-## Architecture
+- **Zero-copy transparency:** forwards bytes unmodified (including malformed JSON), relays signals, stderr, and exit codes.
+- **Non-blocking:** inspection runs off a bounded background queue; if overwhelmed, it drops inspection events and reports the count rather than stalling traffic.
+- **Private by default:** only metadata and error messages are logged unless `--payloads` is set.
+- **Zero dependencies:** Go standard library only; embedded UI needs no JS build step.
+- **Scope:** stdio transport only (no HTTP/SSE). Tested on Linux & macOS; compiles on Windows.
 
 ```
 client ──stdin──▶ ┌─────────┐ ──▶ server
        ◀─stdout── │  proxy  │ ◀──
                   └────┬────┘
                        │ copy
-                 tap ▶ inspect ▶ trace events ─┬▶ stderr
-                                               ├▶ JSONL file ▶ mcp-tap report
-                                               └▶ live view
+                 tap ▶ inspect ▶ trace ─┬▶ stderr
+                                        ├▶ JSONL ▶ mcp-tap report
+                                        └▶ embedded live UI
 ```
 
-| Package | Responsibility |
-| --- | --- |
-| `internal/proxy` | Child process, byte relay, signals, exit code |
-| `internal/tap` | Line splitting and the bounded queue between traffic and inspection |
-| `internal/inspect` | Request and response pairing, latency, MCP semantics |
-| `internal/trace` | Event model and JSONL format |
-| `internal/stats` | Aggregation shared by the report and the live view |
-| `internal/tokens` | Token estimates |
-| `internal/report`, `internal/ui` | Presentation |
-
-It uses only the Go standard library, and the live view needs no JavaScript build.
-
-## Contributing
+## Development
 
 ```sh
-make check   # format, vet, lint, race tests, build
-make demo    # live view against a mock server
+make check   # fmt, vet, lint, race tests, build (Go 1.24+)
+make demo    # live UI against a mock server
 ```
 
-You need Go 1.24 or newer. [AGENTS.md](AGENTS.md) lists the invariants a change has to preserve; it is written for coding agents and is just as useful to people. Please include a test with bug fixes.
-
-## License
-
-[MIT](LICENSE)
+Invariants and module boundaries: [AGENTS.md](AGENTS.md). License: [MIT](LICENSE).
