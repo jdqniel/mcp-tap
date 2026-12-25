@@ -1,0 +1,12 @@
+{"type":"session","time":"2026-01-01T10:00:00Z","session":"0a1b2c3d","v":1,"command":"docs-server"}
+{"type":"call","time":"2026-01-01T10:00:00.040Z","session":"0a1b2c3d","direction":"client_to_server","id":"0","method":"initialize","request_bytes":120,"response_bytes":210,"status":"ok","latency_ms":38.2}
+{"type":"server","time":"2026-01-01T10:00:00.040Z","session":"0a1b2c3d","server_name":"docs","server_version":"1.2.0","protocol_version":"2025-06-18"}
+{"type":"tools","time":"2026-01-01T10:00:01Z","session":"0a1b2c3d","tools":[{"name":"search","name_tokens":2,"description_tokens":120,"schema_tokens":300,"total_tokens":422},{"name":"reindex","name_tokens":2,"description_tokens":400,"schema_tokens":1210,"total_tokens":1612},{"name":"read","name_tokens":1,"description_tokens":20,"schema_tokens":30,"total_tokens":51},{"name":"delete","name_tokens":2,"description_tokens":18,"schema_tokens":40,"total_tokens":60}]}
+{"type":"call","time":"2026-01-01T10:00:02Z","session":"0a1b2c3d","direction":"client_to_server","id":"1","method":"tools/call","tool":"search","request_bytes":90,"response_bytes":4096,"status":"ok","latency_ms":412.6}
+{"type":"call","time":"2026-01-01T10:00:03Z","session":"0a1b2c3d","direction":"client_to_server","id":"2","method":"tools/call","tool":"search","request_bytes":90,"response_bytes":2048,"status":"ok","latency_ms":1530}
+{"type":"call","time":"2026-01-01T10:00:04Z","session":"0a1b2c3d","direction":"client_to_server","id":"3","method":"tools/call","tool":"read","request_bytes":80,"response_bytes":120,"status":"tool_error","latency_ms":6.1,"error_message":"no such section"}
+{"type":"call","time":"2026-01-01T10:00:04.5Z","session":"0a1b2c3d","direction":"client_to_server","id":"4","method":"tools/call","tool":"read","request_bytes":80,"response_bytes":120,"status":"tool_error","latency_ms":5.9,"error_message":"no such section"}
+{"type":"call","time":"2026-01-01T10:00:05Z","session":"0a1b2c3d","direction":"client_to_server","id":"5","method":"resources/list","request_bytes":50,"response_bytes":80,"status":"rpc_error","latency_ms":1.2,"error_code":-32601,"error_message":"Method not found"}
+{"type":"anomaly","time":"2026-01-01T10:00:06Z","session":"0a1b2c3d","direction":"server_to_client","request_bytes":23,"reason":"not JSON-RPC"}
+{"type":"request","time":"2026-01-01T10:00:07Z","session":"0a1b2c3d","direction":"client_to_server","id":"6","method":"tools/call","tool":"search","request_bytes":90}
+{"type":"end","time":"2026-01-01T10:00:12.5Z","session":"0a1b2c3d","exit_code":0}

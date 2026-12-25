@@ -1,0 +1,66 @@
+:root {
+  color-scheme: light dark;
+  --page: light-dark(#e9edf6, #0d1329);
+  --panel: light-dark(#fff, #141b33);
+  --ink: light-dark(#17203f, #e6eaf8);
+  --quiet: light-dark(#56607f, #9aa5c9);
+  --rule: light-dark(#d5dcec, #283256);
+  --schema: light-dark(#2f4fd8, #6e8bff);
+  --description: #c98500;
+  --bad: light-dark(#b3213f, #ff8b9f);
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: var(--page);
+  color: var(--ink);
+  font: 15px/1.5 "Avenir Next", "Segoe UI Variable Text", "Segoe UI", Ubuntu, Cantarell, sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+header, main { max-width: 1280px; margin-inline: auto; padding-inline: 24px; }
+header { padding-block: 24px 16px; display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 16px; }
+h1, h2, p { margin: 0; }
+h1 { font-size: 20px; font-weight: 600; overflow-wrap: anywhere; }
+h2 { font-size: 17px; font-weight: 600; text-wrap: balance; }
+header p, section > p { color: var(--quiet); }
+main { display: grid; gap: 16px; padding-bottom: 32px; }
+section { background: var(--panel); padding: 20px 24px; border-radius: 6px; min-width: 0; }
+section[hidden] { display: none; }
+
+/* The context bill is the reason to open this page, so it gets the scale. */
+#context h2 { font-size: clamp(24px, 4vw, 38px); line-height: 1.15; letter-spacing: -.02em; }
+#context > p { margin-top: 6px; }
+
+#legend { display: flex; gap: 20px; margin-top: 16px; font-size: 13px; color: var(--quiet); }
+#legend[hidden] { display: none; }
+#legend i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 6px; }
+.description { background: var(--description); }
+.schema { background: var(--schema); }
+
+.scroll { overflow-x: auto; margin-top: 12px; }
+#calls-scroll { max-height: 440px; overflow-y: auto; }
+#calls-scroll:focus-visible { outline: 2px solid var(--schema); outline-offset: 4px; }
+table { width: 100%; border-collapse: collapse; }
+th, td { text-align: left; padding: 7px 16px 7px 0; white-space: nowrap; }
+th { font-size: 13px; font-weight: 500; color: var(--quiet); border-bottom: 1px solid var(--rule); }
+#calls th { position: sticky; top: 0; background: var(--panel); }
+th:last-child, td:last-child { padding-right: 0; }
+.n { text-align: right; }
+.wide { width: 45%; }
+code { font: 13px/1.5 ui-monospace, "Cascadia Code", "DejaVu Sans Mono", monospace; }
+td.message { white-space: normal; min-width: 180px; overflow-wrap: anywhere; }
+.quiet { color: var(--quiet); }
+.bad { color: var(--bad); }
+
+.bar { display: block; width: 100%; min-width: 140px; height: 12px; }
+.bar .description { fill: var(--description); }
+.bar .schema { fill: var(--schema); }
+
+@media (max-width: 640px) {
+  header, main { padding-inline: 12px; }
+  section { padding: 16px; }
+  th, td { padding-right: 12px; }
+}
+@media (forced-colors: active) {
+  .bar, #legend i { forced-color-adjust: none; }
+}

@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>mcp-tap</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M0 8h16M8 8v7' stroke='%232f4fd8' stroke-width='3'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+<script src="app.js" defer></script>
+</head>
+<body>
+<header>
+  <h1 id="server">Waiting for a server</h1>
+  <p id="status" role="status">Connecting</p>
+</header>
+
+<main>
+  <section id="context" aria-labelledby="context-title">
+    <h2 id="context-title">Tool definitions have not been listed yet</h2>
+    <p id="context-note">Costs appear as soon as the client sends tools/list.</p>
+    <div id="legend" hidden>
+      <span><i class="description"></i>Description</span>
+      <span><i class="schema"></i>Input schema</span>
+    </div>
+    <div class="scroll">
+      <table id="tools" hidden>
+        <thead><tr><th>Tool</th><th class="wide">Relative size</th><th class="n">Tokens</th><th class="n">Description</th><th class="n">Schema</th><th class="n">Calls</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section aria-labelledby="calls-title">
+    <h2 id="calls-title">No calls yet</h2>
+    <p id="calls-note">Use the server from your MCP client and calls will show up here.</p>
+    <div class="scroll" id="calls-scroll" tabindex="0" role="region" aria-labelledby="calls-title">
+      <table id="calls" hidden>
+        <thead><tr><th>Time</th><th>Call</th><th>Result</th><th class="n">Latency</th><th class="n">Response</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="latency-section" aria-labelledby="latency-title" hidden>
+    <h2 id="latency-title">Latency by call</h2>
+    <div class="scroll">
+      <table id="latency">
+        <thead><tr><th>Call</th><th class="n">Count</th><th class="n">Errors</th><th class="n">p50</th><th class="n">p95</th><th class="n">Max</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+  </section>
+</main>
+</body>
+</html>

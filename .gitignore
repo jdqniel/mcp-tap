@@ -1,0 +1,6 @@
+/bin/
+.DS_Store
+
+# Traces can contain private data
+*.jsonl
+!/internal/report/testdata/*.jsonl
