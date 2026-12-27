@@ -1,5 +1,7 @@
 # mcp-tap
 
+> **Archived. This tool is now [`mcp-check tap`](https://github.com/jdqniel/mcp-check#watching-live-traffic-mcp-check-tap).**
+
 [![CI](https://github.com/jdqniel/mcp-tap/actions/workflows/ci.yml/badge.svg)](https://github.com/jdqniel/mcp-tap/actions/workflows/ci.yml)
 
 `tcpdump` for stdio [MCP](https://modelcontextprotocol.io) servers. Inspect every JSON-RPC call, latency, error, and tool-schema token cost without touching the server.
